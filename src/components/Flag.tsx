@@ -19,7 +19,10 @@ export function flagUrl(id: string): string {
   return overrideUrls[`/src/assets/flags/${file}`] ?? baseUrls[`/node_modules/svg-country-flags/svg/${file}`];
 }
 
-export const flagAspect = (id: string) => countryById.get(id)?.aspect ?? 1.5;
+/** 差しかえる前の国旗（国旗ニュースで「前の国旗」として見せる） */
+export const baseFlagUrl = (id: string): string => baseUrls[`/node_modules/svg-country-flags/svg/${id.toLowerCase()}.svg`];
+
+export const flagAspect =(id: string) => countryById.get(id)?.aspect ?? 1.5;
 
 /** 大きさは CSS の --flag-h（国旗の高さ）で決める。幅は本物の縦横比から計算し、枠より広い国旗は枠に合わせて小さくする */
 export function Flag({ id, className = '' }: { id: string; className?: string }) {

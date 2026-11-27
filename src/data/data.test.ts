@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { countries, countryById, questionPools } from '.';
 import { EXAM_SPECS } from '../logic/exam';
 import { normalizeAnswer } from '../logic/normalize';
+import { news, trivia } from './news';
 
 // 国旗の画像（src/components/Flag.tsx と同じ場所。差しかえ用の画像を優先する）
 const flagSvgs = import.meta.glob<string>('/node_modules/svg-country-flags/svg/*.svg', {
@@ -42,6 +43,11 @@ describe('countries.json', () => {
   it('シリア・キルギスは今の国旗に差しかえている', () => {
     expect(flagSvg('SY')).toContain('#007a3d'); // 2025年からの国旗は上が緑
     expect(overrideSvgs['/src/assets/flags/kg.svg']).toBeDefined();
+  });
+  it('南スーダン・ホンジュラス・北朝鮮は今の国旗に差しかえている', () => {
+    expect(flagSvg('SS')).toContain('#00B6F2'); // 2023年に決まった水色の三角形
+    expect(flagSvg('HN')).toContain('#0d3b99'); // 2026年にこい青にもどった
+    expect(countryById.get('KP')!.aspect).toBeCloseTo(1.65); // 2026年から 1:1.65
   });
   it('必要な項目がそろっていて、似ている国旗のIDが実在する', () => {
     for (const c of countries) {
@@ -126,6 +132,28 @@ describe.each([1, 2] as const)('questions-%ikyu.json', (grade) => {
         expect(q.flag, q.id).toBeUndefined();
         expect(q.choices!.some((c) => c.flag), q.id).toBe(false);
       }
+    }
+  });
+});
+
+describe('国旗ニュース', () => {
+  it('日付が YYYY-MM で、国のIDが実在し、リンクは https', () => {
+    for (const n of news) {
+      expect(n.date, n.title).toMatch(/^20\d\d-(0[1-9]|1[0-2])$/);
+      if (n.flags) expect(countryById.has(n.flags.id), n.title).toBe(true);
+    }
+    for (const t of trivia) if (t.flag) expect(countryById.has(t.flag), t.title).toBe(true);
+    for (const item of [...news, ...trivia]) {
+      expect(item.links.length, item.title).toBeGreaterThan(0);
+      for (const l of item.links) expect(l.url, item.title).toMatch(/^https:\/\//);
+    }
+  });
+  it('「前の国旗」の縦横比が、前の国旗の画像と合っている', () => {
+    for (const n of news) {
+      if (n.flags?.beforeAspect === undefined) continue;
+      const svg = flagSvgs[`/node_modules/svg-country-flags/svg/${n.flags.id.toLowerCase()}.svg`];
+      const [, , w, h] = svg.match(/viewBox="([^"]+)"/)![1].trim().split(/[\s,]+/).map(Number);
+      expect(n.flags.beforeAspect, n.title).toBeCloseTo(w / h, 2);
     }
   });
 });

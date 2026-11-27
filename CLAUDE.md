@@ -58,7 +58,9 @@ iPadのSafariで「ホーム画面に追加」して、アプリのように全�
 - Vite + React + TypeScript
 - PWA：`vite-plugin-pwa`（Service Workerで国旗画像まで含めてすべてキャッシュし、オフラインで動かす）
 - 国旗画像：**本物の縦横比**で描かれた `svg-country-flags`（パブリックドメインのSVG）をバンドルし、外部CDNは使わない。インドネシア（2:3）とモナコ（4:5）のように縦横比で見分ける国旗があるので、国旗はすべて本物の形で表示する（4:3などにそろえない）。
-  - このライブラリは2021年で更新が止まっているため、その後に変わった国旗（シリア2025年・キルギス2023年）は `src/assets/flags/` の画像で差しかえる（`scripts/make-flag-overrides.mjs` で flag-icons（MIT）の絵から作る）。国旗が変わった国が出たら、ここに足す。
+  - このライブラリは2021年で更新が止まっているため、その後に変わった国旗は `src/assets/flags/` の画像で差しかえる（`scripts/make-flag-overrides.mjs` で作る）。国旗が変わった国が出たら、ここに足し、`flag-aspects.mjs`・`gen:questions` を流して、国旗ニュース（`src/data/news.ts`）にも記事を足す。
+    - flag-icons（MIT）の絵から作るもの：シリア（2025年）・キルギス（2023年）
+    - Wikimedia Commons（パブリックドメイン）のSVGをそのまま使うもの：南スーダン（2023年に水色の三角形・まっすぐな星に統一）・ホンジュラス（2026年にこい青にもどった）・北朝鮮（2026年に縦横比が1:1.65に）
   - 縦横比は `countries.json` の `aspect`（横÷縦）に入れる（`node scripts/flag-aspects.mjs` で画像から作る）。画面では高さ（CSSの `--flag-h`）と `aspect` から幅を決める。
 - ふり返りの国旗はタップで拡大表示できる（2本指で拡大・1本指で移動・ダブルタップ）。
 - 保存：端末内だけ（`localStorage`。データが増えたらIndexedDBに切り替える）。サーバー・ログイン・外部への送信はなし。
@@ -71,7 +73,7 @@ npm install
 npm run dev               # 開発サーバー（iPad実機で見るときは npm run dev -- --host）
 npm run build             # 型チェック＋本番ビルド（dist/）
 npm run preview           # ビルド結果を確認（Service Workerはこちらで動く）
-npm run test              # Vitest（ロジック・データ検証）
+npm run test              # Vitest（ロジック・データ検証）。Windowsでは C:\dev\kokki-kentei（ドライブ名は大文字）から実行する。c:\ から実行すると全テストが "reading 'config'" で落ちる
 npm run gen:questions     # countries.json から問題プールを作り直す（シード固定）
 node scripts/make-icons.mjs  # ホーム画面用アイコンを作り直す
 ```
@@ -81,6 +83,7 @@ node scripts/make-icons.mjs  # ホーム画面用アイコンを作り直す
 - 問題JSONは `scripts/generate-questions.mjs` が `countries.json` から作る。問題を直すときは基本的に `countries.json`（説明・見分け方・図柄タグ）か生成スクリプトを直して、作り直す。
 - `src/logic/`：出題・採点・正規化・50音の変換などの純粋関数（UIから独立、テストあり）。
 - `src/screens/`：画面ごとのコンポーネント。画面の切りかえは `App.tsx` の state で行う（ルーターなし）。
+- 国旗ニュース（`NewsScreen.tsx`・`src/data/news.ts`）：ここ10年くらいの国旗の変更・ニュースと豆知識（日本一大きい日の丸など）の読み物。**問題には使わない**。記事には外部リンク（主にウィキペディア）を付け、前の国旗は `svg-country-flags` の古い絵で「前→今」と並べる。リンクを足すときは、実際に開けるか確かめる。
 - 保存は `localStorage` の `kokki-kentei:v1`。ふりかえり用の答えは新しい30回分だけ残す。
 
 ## コーディング規約

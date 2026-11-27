@@ -5,6 +5,7 @@ import { setSoundEnabled } from './logic/sound';
 import { load, newId, save, type SaveData } from './logic/storage';
 import { ExamScreen, type ExamSession } from './screens/ExamScreen';
 import { Menu } from './screens/Menu';
+import { NewsScreen } from './screens/NewsScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { ReviewScreen } from './screens/ReviewScreen';
 import { ScoresScreen } from './screens/ScoresScreen';
@@ -26,6 +27,7 @@ type Screen =
   | { name: 'result'; result: ExamResult; passLine: number; isNewBest: boolean }
   | { name: 'review'; result: ExamResult; from: 'result' | 'scores' }
   | { name: 'scores' }
+  | { name: 'news' }
   | { name: 'settings' };
 
 /** 「ふりかえり」用に答えを残す受験の数（古いものは点数だけ残して容量をおさえる） */
@@ -135,6 +137,7 @@ export default function App() {
           settings={data.settings}
           onStart={start}
           onScores={() => setScreen({ name: 'scores' })}
+          onNews={() => setScreen({ name: 'news' })}
           onSettings={() => setScreen({ name: 'settings' })}
           onChangeUser={() => setScreen({ name: 'users' })}
         />
@@ -187,6 +190,8 @@ export default function App() {
           onBack={() => setScreen({ name: 'menu' })}
         />
       );
+    case 'news':
+      return <NewsScreen onBack={() => setScreen({ name: 'menu' })} />;
     case 'settings':
       return (
         <SettingsScreen

@@ -7,11 +7,12 @@ interface Props {
   settings: Settings;
   onStart: (grade: Grade, mode: ExamMode) => void;
   onScores: () => void;
+  onNews: () => void;
   onSettings: () => void;
   onChangeUser: () => void;
 }
 
-export function Menu({ user, best, settings, onStart, onScores, onSettings, onChangeUser }: Props) {
+export function Menu({ user, best, settings, onStart, onScores, onNews, onSettings, onChangeUser }: Props) {
   return (
     <div className="screen menu">
       <header className="menu-header">
@@ -42,6 +43,7 @@ export function Menu({ user, best, settings, onStart, onScores, onSettings, onCh
 
       <div className="row">
         <button className="btn" onClick={onScores}>🏆 記録</button>
+        <button className="btn" onClick={onNews}>📰 国旗ニュース</button>
         <button className="btn" onClick={onSettings}>⚙ 設定</button>
       </div>
     </div>
